@@ -15,18 +15,8 @@ algorithm (interval dynamic programming) and outputs the fold in dot-bracket not
 | GUI and Visualization | Interactive GUI, DP table heatmap, backtracking animation, arc diagram, demo video | `gui/` |
 | Biology, Real Data and References | Real RNA sequences with accessions, hand-check of tests, notation and references quality pass | `data/` |
 
-Report and presentation are written and delivered by all five members
-(each member writes their own sections and presents their own slides).
 
-## Team
 
-| Member | Role | Name |
-|--------|------|------|
-| M1 | Team Lead, Repo Owner and Integrator | (fill in) |
-| M2 | DP Core Engineer | (fill in) |
-| M3 | Validation, Testing and Experiments | (fill in) |
-| M4 | GUI and Visualization Engineer | (fill in) |
-| M5 | Biology, Real Data and References Lead | (fill in) |
 
 ## Requirements
 Python 3.10+ and: `pip install -r requirements.txt`
