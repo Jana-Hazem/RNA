@@ -1,0 +1,27 @@
+{
+  "_note": "Expected values verified with an independent run of the reference recurrence. unique=true means only one optimal structure exists, so the exact dot-bracket may be compared.",
+  "correctness": [
+    {"id": "T1",  "seq": "GGGAAAUCC",             "min_loop": 3, "allow_wobble": true,  "max_pairs": 3, "dot_bracket": "(((...)))",     "unique": true},
+    {"id": "T2",  "seq": "GGGGAAAACCCC",          "min_loop": 3, "allow_wobble": true,  "max_pairs": 4, "dot_bracket": "((((....))))", "unique": true},
+    {"id": "T3",  "seq": "GGGGAAACCCCAGGGAAACCC", "min_loop": 3, "allow_wobble": true,  "max_pairs": 7, "dot_bracket": null,            "unique": false},
+    {"id": "T4",  "seq": "AAAAAAAA",              "min_loop": 3, "allow_wobble": true,  "max_pairs": 0, "dot_bracket": "........",     "unique": true},
+    {"id": "T5",  "seq": "GGGAAAUCC",             "min_loop": 3, "allow_wobble": false, "max_pairs": 2, "dot_bracket": null,            "unique": false},
+    {"id": "T6a", "seq": "GCGCGCGCGC",            "min_loop": 3, "allow_wobble": true,  "max_pairs": 3, "dot_bracket": null,            "unique": false},
+    {"id": "T6b", "seq": "GCGCGCGCGC",            "min_loop": 0, "allow_wobble": true,  "max_pairs": 5, "dot_bracket": null,            "unique": false}
+  ],
+  "cleaning_ok": [
+    {"raw": "GGGAAAUCC",            "expected": "GGGAAAUCC", "warnings": 0},
+    {"raw": "  gggaaaucc \n",       "expected": "GGGAAAUCC", "warnings": 0},
+    {"raw": "GGG AAA\nUCC\r\n",     "expected": "GGGAAAUCC", "warnings": 0},
+    {"raw": "ACGT",                 "expected": "ACGU",      "warnings": 1},
+    {"raw": "a",                    "expected": "A",         "warnings": 0}
+  ],
+  "cleaning_error": [
+    {"raw": "",                     "match": "empty"},
+    {"raw": "   \n\t ",              "match": "empty"},
+    {"raw": "ACGX",                 "match": "X"},
+    {"raw": "AC1GU",                "match": "position"},
+    {"raw": "ACGTU",                "match": "both T and U"},
+    {"raw": ">seq1\nACGU",          "match": "FASTA"}
+  ]
+}
