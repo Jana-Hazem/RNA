@@ -4,7 +4,24 @@ SBEG 207 - Project 2: Dynamic Programming in Biomedical Applications
 
 Predicts the maximum number of base pairs of an RNA sequence with the Nussinov
 algorithm (interval dynamic programming) and outputs the fold in dot-bracket notation.
+## Description
 
+RNA is a single strand of four bases (A, C, G, U). It folds back on itself, and
+bases pair up (A-U, G-C, and the weaker G-U "wobble"). The resulting shape, the
+*secondary structure* (stems and loops), strongly influences what the RNA does in
+the cell, so predicting it is a standard problem in bioinformatics.
+
+This project implements the **Nussinov algorithm**, a dynamic programming method
+that finds the **maximum number of non-crossing base pairs** in an RNA sequence
+and outputs the fold in dot-bracket notation, for example `(((...)))`.
+
+- **Input:** an RNA sequence of A, C, G, U (length 1-500), typed, or from a FASTA or JSON file.
+- **Output:** the maximum number of pairs, the DP table, the list of pairs, and the dot-bracket structure.
+- **Parameters:** `min_loop` (minimum unpaired bases inside a hairpin loop, default 3) and wobble G-U pairs (on or off).
+- **Why DP:** the best fold of a segment is built from the best folds of smaller segments,
+  and the same subproblems repeat many times (overlapping subproblems, optimal substructure).
+- **Complexity:** O(n^3) time and O(n^2) space.
+- **Interfaces:** command line (prints the table and the backtracking steps) and a Tkinter GUI.
 ## Work Division
 
 | Role | Responsibilities | Owns (files) |
