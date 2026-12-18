@@ -5,7 +5,6 @@ SBEG 207 - Project 2: Dynamic Programming in Biomedical Applications
 Predicts the maximum number of base pairs of an RNA sequence with the Nussinov
 algorithm (interval dynamic programming) and outputs the fold in dot-bracket notation.
 ## Description
-
 RNA is a single strand of four bases (A, C, G, U). It folds back on itself, and
 bases pair up (A-U, G-C, and the weaker G-U "wobble"). The resulting shape, the
 *secondary structure* (stems and loops), strongly influences what the RNA does in
