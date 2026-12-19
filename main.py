@@ -225,14 +225,11 @@ def build_parser():
 
 def launch_gui():
     try:
-        from gui import app
+        from gui.app import main as gui_main
     except ImportError as exc:
-        sys.exit(f"Error: the GUI could not be loaded ({exc}).")
-    entry = getattr(app, "run_gui", None) or getattr(app, "main", None)
-    if entry is None:
-        sys.exit("Error: gui/app.py must define run_gui() or main().")
-    entry()
-
+        sys.exit(f"Error: the GUI is not available yet ({exc}).\n"
+                 "gui/app.py (M4) must define main().")
+    gui_main()
 
 def main(argv=None):
     parser = build_parser()
