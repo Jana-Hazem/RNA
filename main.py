@@ -46,15 +46,23 @@ def load_backends(use_mock):
 # Reading --file input
 # --------------------------------------------------------------------------- #
 def records_from_json(text):
-    """Accept a list of strings / dicts, a {"cases": [...]} wrapper, or {name: seq}."""
+    """Read test cases from JSON.
+
+    Accepted: a list of strings / dicts, a dict with a list under "cases", "tests",
+    "test_cases" or "correctness" (other sections such as "cleaning_ok" are for
+    pytest and are ignored here), or a plain {name: sequence} map.
+    A dict case may carry min_loop, allow_wobble and the expected max_pairs /
+    dot_bracket (dot_bracket is compared only when "unique" is true).
+    """
     data = json.loads(text)
     if isinstance(data, dict):
-        for key in ("cases", "tests", "test_cases"):
+        for key in ("cases", "tests", "test_cases", "correctness"):
             if isinstance(data.get(key), list):
                 data = data[key]
                 break
         else:
-            data = [{"name": k, "seq": v} for k, v in data.items()]
+            data = [{"name": k, "seq": v} for k, v in data.items()
+                    if not k.startswith("_") and isinstance(v, str)]
     records = []
     for idx, item in enumerate(data, 1):
         if isinstance(item, str):
@@ -67,7 +75,9 @@ def records_from_json(text):
             records.append({"name": str(item.get("name", item.get("id", f"case{idx}"))),
                             "seq": str(seq),
                             "min_loop": item.get("min_loop"),
-                            "allow_wobble": wobble})
+                            "allow_wobble": wobble,
+                            "expect_pairs": item.get("max_pairs"),
+                            "expect_db": item.get("dot_bracket") if item.get("unique") else None})
         else:
             raise ValueError(f"JSON case {idx} must be a string or an object")
     return records
@@ -153,7 +163,8 @@ def check_result(res):
     return problems
 
 
-def run_case(name, raw, min_loop, allow_wobble, backends, opts):
+def run_case(name, raw, min_loop, allow_wobble, backends, opts,
+             expect_pairs=None, expect_db=None):
     """Fold one sequence and print everything. Returns True on success."""
     solve, clean_sequence, _, InvalidSequenceError = backends
     print("=" * 72)
@@ -193,7 +204,17 @@ def run_case(name, raw, min_loop, allow_wobble, backends, opts):
     problems = check_result(res)
     for problem in problems:
         print(f"  INTEGRATION CHECK FAILED: {problem}")
-    return not problems
+
+    mismatches = []   # only for test cases that carry expected values
+    if expect_pairs is not None and res.max_pairs != expect_pairs:
+        mismatches.append(f"expected {expect_pairs} pairs, got {res.max_pairs}")
+    if expect_db is not None and res.dot_bracket != expect_db:
+        mismatches.append(f"expected {expect_db}, got {res.dot_bracket}")
+    for text in mismatches:
+        print(f"  TEST MISMATCH: {text}")
+    if expect_pairs is not None and not mismatches and not problems:
+        print(f"  Test OK: matches the expected result ({expect_pairs} pairs)")
+    return not problems and not mismatches
 
 
 # --------------------------------------------------------------------------- #
@@ -225,11 +246,13 @@ def build_parser():
 
 def launch_gui():
     try:
-        from gui.app import main as gui_main
+        from gui import app
     except ImportError as exc:
-        sys.exit(f"Error: the GUI is not available yet ({exc}).\n"
-                 "gui/app.py (M4) must define main().")
-    gui_main()
+        sys.exit(f"Error: the GUI could not be loaded ({exc}).")
+    entry = getattr(app, "run_gui", None) or getattr(app, "main", None)
+    if entry is None:
+        sys.exit("Error: gui/app.py must define run_gui() or main().")
+    entry()
 
 
 def main(argv=None):
@@ -262,7 +285,8 @@ def main(argv=None):
         ok = run_case(case["name"], case["seq"],
                       args.min_loop if min_loop is None else int(min_loop),
                       allow_wobble if wobble is None else bool(wobble),
-                      backends, args)
+                      backends, args,
+                      case.get("expect_pairs"), case.get("expect_db"))
         failures += 0 if ok else 1
 
     if len(cases) > 1:
